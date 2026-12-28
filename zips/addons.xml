@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="plugin.video.pmcloud"
+       name="PMCloud"
+       version="1.0.0"
+       provider-name="PMCloud">
+    <requires>
+        <import addon="xbmc.python" version="3.0.1"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Browse and stream your own Premiumize cloud media</summary>
+        <description lang="en_GB">Lightweight Kodi 21 (Omega) add-on designed for Firestick 4K to browse folders and stream your own files from the official Premiumize.me REST API. Features local SQLite caching, optional TMDB artwork/metadata, and Kodi 21 InfoTagVideo integration for dark skins and home-screen widgets.</description>
+        <disclaimer lang="en_GB">Interacts strictly with your personal Premiumize.me account via the official REST API. Provides no third-party scrapers or external media sources.</disclaimer>
+        <platform>all</platform>
+        <license>MIT</license>
+        <source>https://github.com/drfryii/pmcloud-kodi-repo</source>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+        <news>v1.0.0 (Initial Release)
+- Official Premiumize REST API integration (account, folder listing, item details, search)
+- Local SQLite caching with configurable TTL for fast Firestick 4K navigation
+- Optional TMDB metadata and artwork lookup
+- Kodi 21 InfoTagVideo compatibility for dark skins and widgets</news>
+    </extension>
+</addon>
+
+<addon id="repository.pmcloud"
+       name="PMCloud Kodi Repository"
+       version="1.0.0"
+       provider-name="PMCloud">
+    <extension point="xbmc.addon.repository" name="PMCloud Kodi Repository">
+        <dir minversion="20.0.0">
+            <info compressed="false">https://drfryii.github.io/pmcloud-kodi-repo/zips/addons.xml</info>
+            <checksum>https://drfryii.github.io/pmcloud-kodi-repo/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://drfryii.github.io/pmcloud-kodi-repo/zips/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Personal Kodi 21 repository for PMCloud</summary>
+        <description lang="en_GB">Hosts the lightweight PMCloud video add-on for browsing and streaming your own Premiumize.me cloud storage via the official Premiumize REST API.</description>
+        <platform>all</platform>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+</addons>

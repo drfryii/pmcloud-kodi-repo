@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings version="1">
+    <!-- Account & API -->
+    <section id="plugin.video.pmcloud">
+        <category id="general" label="30000" help="">
+            <group id="1" label="30010">
+                <setting id="pm_api_key" type="string" label="30001" help="30002">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30001</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="prefer_stream_link" type="boolean" label="30003" help="30004">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="request_timeout" type="integer" label="30005" help="30006">
+                    <level>1</level>
+                    <default>15</default>
+                    <constraints>
+                        <minimum>5</minimum>
+                        <step>5</step>
+                        <maximum>60</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+            </group>
+
+            <group id="2" label="30020">
+                <setting id="tmdb_api_key" type="string" label="30021" help="30022">
+                    <level>0</level>
+                    <default/>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30021</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="tmdb_language" type="string" label="30023" help="30024">
+                    <level>1</level>
+                    <default>en-US</default>
+                    <control type="edit" format="string">
+                        <heading>30023</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
+
+        <category id="performance" label="30030" help="">
+            <group id="3" label="30040">
+                <setting id="cache_ttl_minutes" type="integer" label="30031" help="30032">
+                    <level>0</level>
+                    <default>15</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <step>1</step>
+                        <maximum>1440</maximum>
+                    </constraints>
+                    <control type="edit" format="integer">
+                        <heading>30031</heading>
+                    </control>
+                </setting>
+                <setting id="max_scan_depth" type="integer" label="30033" help="30034">
+                    <level>1</level>
+                    <default>4</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <step>1</step>
+                        <maximum>10</maximum>
+                    </constraints>
+                    <control type="slider" format="integer">
+                        <popup>false</popup>
+                    </control>
+                </setting>
+            </group>
+
+            <group id="4" label="30050">
+                <setting id="content_view_movies" type="string" label="30051" help="30052">
+                    <level>0</level>
+                    <default>movies</default>
+                    <constraints>
+                        <options>
+                            <option label="30060">movies</option>
+                            <option label="30061">videos</option>
+                            <option label="30062">files</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30051</heading>
+                    </control>
+                </setting>
+                <setting id="content_view_tv" type="string" label="30053" help="30054">
+                    <level>0</level>
+                    <default>tvshows</default>
+                    <constraints>
+                        <options>
+                            <option label="30063">tvshows</option>
+                            <option label="30061">videos</option>
+                            <option label="30062">files</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30053</heading>
+                    </control>
+                </setting>
+                <setting id="content_view_files" type="string" label="30055" help="30056">
+                    <level>0</level>
+                    <default>files</default>
+                    <constraints>
+                        <options>
+                            <option label="30062">files</option>
+                            <option label="30061">videos</option>
+                        </options>
+                    </constraints>
+                    <control type="list" format="string">
+                        <heading>30055</heading>
+                    </control>
+                </setting>
+                <setting id="show_file_size" type="boolean" label="30057" help="30058">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>
