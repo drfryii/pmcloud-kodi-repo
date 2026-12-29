@@ -2,6 +2,7 @@
 
 import datetime
 import os
+import re
 import sys
 import urllib.parse
 from typing import Any, Dict, List, Tuple
@@ -55,6 +56,22 @@ class AddonContext:
         self.request_timeout = self._get_int("request_timeout", 15)
         self.cache_ttl_minutes = self._get_int("cache_ttl_minutes", 15)
         self.max_scan_depth = self._get_int("max_scan_depth", 4)
+        self.public_scraping_enabled = self._get_bool("public_scraping_enabled", True)
+        self.public_scraper_module_id = (
+            self.addon.getSetting("public_scraper_module_id").strip()
+            or "script.module.cocoscrapers"
+        )
+        self.public_scraper_repository_url = (
+            self.addon.getSetting("public_scraper_repository_url").strip()
+            or "https://cocojoe2411.github.io/"
+        )
+        self.public_search_include_year = self._get_bool("public_search_include_year", True)
+        self.public_movie_search_action = (
+            self.addon.getSetting("public_movie_search_action").strip() or "movieSearchterm"
+        )
+        self.public_tv_search_action = (
+            self.addon.getSetting("public_tv_search_action").strip() or "tvSearchterm"
+        )
 
         self.view_movies = self.addon.getSetting("content_view_movies") or "movies"
         self.view_tv = self.addon.getSetting("content_view_tv") or "tvshows"
@@ -231,6 +248,28 @@ def _collect_video_files(
     return videos
 
 
+def _add_public_search_context(
+    ctx: AddonContext,
+    list_item: xbmcgui.ListItem,
+    media_type: str,
+    title: str,
+    year: Any = 0,
+) -> None:
+    """Attach a context-menu action that searches this title in Umbrella."""
+    if not ctx.public_scraping_enabled or not title:
+        return
+    params: Dict[str, Any] = {
+        "mode": "public_title_search",
+        "media_type": media_type,
+        "title": title,
+    }
+    if year:
+        params["year"] = year
+    command = f"RunPlugin({ctx.build_url(**params)})"
+    label = "Search public sources for this movie" if media_type == "movie" else "Search public sources for this show"
+    list_item.addContextMenuItems([(label, command)])
+
+
 def _add_video_item(
     ctx: AddonContext,
     item: Dict[str, Any],
@@ -273,6 +312,11 @@ def _add_video_item(
     }
     apply_video_info(li, info)
     _apply_art(li, ctx, poster=meta.get("poster", ""), fanart=meta.get("fanart", ""))
+    if parsed.get("media_type") == "episode":
+        show_title = meta.get("tvshowtitle") or parsed.get("tvshowtitle") or display_title
+        _add_public_search_context(li=li, ctx=ctx, media_type="tvshow", title=show_title, year=meta.get("year") or 0)
+    else:
+        _add_public_search_context(li=li, ctx=ctx, media_type="movie", title=display_title, year=meta.get("year") or parsed.get("year") or 0)
 
     url = ctx.build_url(mode="play", item_id=item_id)
     xbmcplugin.addDirectoryItem(ctx.handle, url, li, isFolder=False)
@@ -317,6 +361,42 @@ def show_root_menu(ctx: AddonContext) -> None:
         "Search / Filter",
         ctx.build_url(mode="search"),
         "Search your Premiumize cloud files by title or keyword.",
+    )
+    if ctx.public_scraping_enabled:
+        _add_menu_item(
+            ctx,
+            "Search Public Movie Titles",
+            ctx.build_url(mode="public_title_search", media_type="movie"),
+            "Enter a movie title and search it through Umbrella's configured public providers.",
+            is_folder=False,
+        )
+        _add_menu_item(
+            ctx,
+            "Search Public TV Titles",
+            ctx.build_url(mode="public_title_search", media_type="tvshow"),
+            "Enter a TV show title and search it through Umbrella's configured public providers.",
+            is_folder=False,
+        )
+        _add_menu_item(
+            ctx,
+            "Search Public Sources",
+            ctx.build_url(mode="public_scrape"),
+            "Open Umbrella to search sources through the configured external scraper module.",
+            is_folder=False,
+        )
+        _add_menu_item(
+            ctx,
+            "Configure Public Scrapers",
+            ctx.build_url(mode="public_scraper_settings"),
+            "Check CocoScrapers installation and open Umbrella settings to configure external providers.",
+            is_folder=False,
+        )
+    _add_menu_item(
+        ctx,
+        "Open Umbrella",
+        ctx.build_url(mode="umbrella"),
+        "Open the separately installed Umbrella add-on.",
+        is_folder=False,
     )
     _add_menu_item(
         ctx,
@@ -461,6 +541,9 @@ def show_tv_shows(ctx: AddonContext) -> None:
             },
         )
         _apply_art(li, ctx, poster=meta.get("poster", ""), fanart=meta.get("fanart", ""))
+        _add_public_search_context(
+            ctx, li, "tvshow", display_title, year=meta.get("year") or 0
+        )
         url = ctx.build_url(mode="tv_seasons", show=show_title)
         xbmcplugin.addDirectoryItem(ctx.handle, url, li, isFolder=True)
 
@@ -625,6 +708,135 @@ def show_account_status(ctx: AddonContext) -> None:
     xbmcgui.Dialog().ok("PMCloud Account Status", "\n".join(lines))
 
 
+
+def _is_addon_installed(addon_id: str) -> bool:
+    try:
+        xbmcaddon.Addon(addon_id)
+        return True
+    except Exception:
+        return False
+
+
+def configure_public_scrapers(ctx: AddonContext) -> None:
+    """Check the external CocoScrapers module and open Umbrella's settings."""
+    if not ctx.public_scraping_enabled:
+        ctx.notify("Public source search is disabled in PMCloud settings.")
+        return
+
+    module_id = ctx.public_scraper_module_id
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", module_id):
+        xbmcgui.Dialog().ok("Invalid scraper module ID", "Check Public Sources settings.")
+        return
+
+    if not _is_addon_installed(module_id):
+        message = (
+            f"The configured scraper module is not installed. First add its repository source "
+            f"{ctx.public_scraper_repository_url} in Kodi File Manager, install its "
+            f"repository ZIP, then return here and choose Install."
+        )
+        if xbmcgui.Dialog().yesno("Public scraper module missing", message, "Install module"):
+            xbmc.executebuiltin(f"InstallAddon({module_id})")
+        return
+
+    try:
+        umbrella = xbmcaddon.Addon("plugin.video.umbrella")
+    except Exception:
+        xbmcgui.Dialog().ok(
+            "Umbrella is not installed",
+            "Install Umbrella from https://umbrellaplug.github.io, then return here."
+        )
+        return
+
+    xbmcgui.Dialog().ok(
+        "Scraper module detected",
+        "In Umbrella settings, open Providers, enable External Providers, and select "
+        "the installed scraper module. Provider-specific options remain configurable "
+        "in that module's settings."
+    )
+    umbrella.openSettings()
+
+
+def search_public_sources(ctx: AddonContext) -> None:
+    """Delegate public source discovery to Umbrella and its configured provider."""
+    if not ctx.public_scraping_enabled:
+        ctx.notify("Public source search is disabled in PMCloud settings.")
+        return
+    if not _is_addon_installed(ctx.public_scraper_module_id):
+        configure_public_scrapers(ctx)
+        return
+    if not _is_addon_installed("plugin.video.umbrella"):
+        xbmcgui.Dialog().ok(
+            "Umbrella is not installed",
+            "Install Umbrella from https://umbrellaplug.github.io, then try again."
+        )
+        return
+    xbmc.executebuiltin("RunAddon(plugin.video.umbrella)")
+
+
+def search_public_title(
+    ctx: AddonContext,
+    media_type: str,
+    title: str = "",
+    year: Any = 0,
+) -> None:
+    """Pass a selected or entered title to Umbrella's native search route."""
+    if not ctx.public_scraping_enabled:
+        ctx.notify("Public source search is disabled in PMCloud settings.")
+        return
+
+    normalized_type = media_type.lower().strip()
+    if normalized_type not in ("movie", "tvshow"):
+        xbmcgui.Dialog().ok("Unsupported search type", "Choose Movie or TV Show.")
+        return
+
+    search_title = title.strip()
+    if not search_title:
+        prompt = "Search Umbrella for a movie" if normalized_type == "movie" else "Search Umbrella for a TV show"
+        keyboard = xbmc.Keyboard("", prompt)
+        keyboard.doModal()
+        if not keyboard.isConfirmed():
+            return
+        search_title = keyboard.getText().strip()
+    if not search_title:
+        return
+
+    if not _is_addon_installed("plugin.video.umbrella"):
+        xbmcgui.Dialog().ok(
+            "Umbrella is not installed",
+            "Install Umbrella from https://umbrellaplug.github.io, then try again.",
+        )
+        return
+    if not _is_addon_installed(ctx.public_scraper_module_id):
+        configure_public_scrapers(ctx)
+        return
+
+    action = (
+        ctx.public_movie_search_action
+        if normalized_type == "movie"
+        else ctx.public_tv_search_action
+    )
+    if not re.fullmatch(r"[A-Za-z0-9_]+", action):
+        xbmcgui.Dialog().ok(
+            "Invalid Umbrella search action",
+            "Check the Movie search action / TV search action value in PMCloud settings.",
+        )
+        return
+
+    query_title = search_title
+    if ctx.public_search_include_year and year:
+        try:
+            parsed_year = int(year)
+        except (TypeError, ValueError):
+            parsed_year = 0
+        if parsed_year > 0 and str(parsed_year) not in search_title:
+            query_title = f"{search_title} ({parsed_year})"
+
+    umbrella_url = "plugin://plugin.video.umbrella/?" + urllib.parse.urlencode(
+        {"action": action, "name": query_title}
+    )
+    xbmc.executebuiltin(f"Container.Update({umbrella_url})")
+
+
 def dispatch(handle: int, paramstring: str) -> None:
     """Route incoming Kodi plugin:// URL calls."""
     ctx = AddonContext(handle)
@@ -649,6 +861,25 @@ def dispatch(handle: int, paramstring: str) -> None:
         show_search(ctx, query=params.get("q", ""))
     elif mode == "play":
         play_item(ctx, item_id=params.get("item_id", ""))
+    elif mode == "umbrella":
+        if _is_addon_installed("plugin.video.umbrella"):
+            xbmc.executebuiltin("RunAddon(plugin.video.umbrella)")
+        else:
+            xbmcgui.Dialog().ok(
+                "Umbrella is not installed",
+                "Install Umbrella from https://umbrellaplug.github.io, then try again."
+            )
+    elif mode == "public_scrape":
+        search_public_sources(ctx)
+    elif mode == "public_title_search":
+        search_public_title(
+            ctx,
+            media_type=params.get("media_type", ""),
+            title=params.get("title", ""),
+            year=params.get("year", 0),
+        )
+    elif mode == "public_scraper_settings":
+        configure_public_scrapers(ctx)
     elif mode == "account":
         show_account_status(ctx)
     elif mode == "settings":

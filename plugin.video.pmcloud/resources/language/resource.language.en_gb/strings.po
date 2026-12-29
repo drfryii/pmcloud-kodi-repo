@@ -137,3 +137,60 @@ msgstr ""
 msgctxt "#30063"
 msgid "TV Shows"
 msgstr ""
+
+
+msgctxt "#30070"
+msgid "Public Sources"
+msgstr ""
+
+msgctxt "#30071"
+msgid "External Scraper Integration"
+msgstr ""
+
+msgctxt "#30072"
+msgid "Enable public source search"
+msgstr ""
+
+msgctxt "#30073"
+msgid "Shows PMCloud shortcuts to search and configure public sources through Umbrella and an installed external scraper module. PMCloud delegates source discovery; it does not run scraper code itself."
+msgstr ""
+
+msgctxt "#30074"
+msgid "External scraper module ID"
+msgstr ""
+
+msgctxt "#30075"
+msgid "Kodi add-on ID of the installed scraper module. Default: script.module.cocoscrapers."
+msgstr ""
+
+msgctxt "#30076"
+msgid "Scraper repository URL"
+msgstr ""
+
+msgctxt "#30077"
+msgid "Repository source URL used in setup instructions. Install the repository ZIP in Kodi before installing the scraper module."
+msgstr ""
+
+msgctxt "#30078"
+msgid "Include release year in title searches"
+msgstr ""
+
+msgctxt "#30079"
+msgid "When available, append the movie or TV show's release year to the search term sent to Umbrella to improve matching."
+msgstr ""
+
+msgctxt "#30080"
+msgid "Umbrella movie search action"
+msgstr ""
+
+msgctxt "#30081"
+msgid "Umbrella plugin action used for movie title searches. Default: movieSearchterm."
+msgstr ""
+
+msgctxt "#30082"
+msgid "Umbrella TV search action"
+msgstr ""
+
+msgctxt "#30083"
+msgid "Umbrella plugin action used for TV show title searches. Default: tvSearchterm."
+msgstr ""

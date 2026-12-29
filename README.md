@@ -86,6 +86,53 @@ To turn Firestick 4K Kodi into a fast, minimal dark-mode interface pointing dire
    - *(Optional)* Add a **Cloud Files** shortcut pointing to `PMCloud -> All Cloud Files`.
 3. **Match view style:** Under **PMCloud -> Settings -> Cache & Display**, keep Movies set to `Movies` and TV Shows set to `TV Shows` so the skin automatically renders poster/landscape cards with ratings and plots.
 
+## Optional Umbrella integration
+
+PMCloud now includes an **Open Umbrella** menu item. It launches the separately
+installed Umbrella add-on; it does not bundle or modify Umbrella or its provider
+modules.
+
+1. In Kodi File Manager, add `https://umbrellaplug.github.io` as a source.
+2. Install the Umbrella repository ZIP from that source, then install **Umbrella**
+   from **Install from repository -> Umbrella Repo -> Video add-ons**.
+3. Open Umbrella -> Tools -> Settings -> Accounts and authorize your Premiumize
+   account.
+4. Return to PMCloud and choose **Open Umbrella**.
+
+Umbrella's official project documentation lists Premiumize as a supported provider
+and explains that it can search content in the cloud associated with configured
+providers. For files already present in your own Premiumize cloud, the Premiumize
+account integration is the relevant path; an external scraper module is not
+required just to browse that cloud. External provider modules such as CocoScrapers
+are separate components used for additional source discovery and may not support
+private tracker authentication or indexing.
+
+Official project: https://github.com/TheStreamForge/umbrellaplug
+
 ## Updating the Add-on
 
 Bump the `version` attribute in `plugin.video.pmcloud/addon.xml`, push to `main`, and the included GitHub Action (`.github/workflows/build-repo.yml`) will automatically rebuild `zips/` and `addons.xml`. Kodi on your Firestick will pick up the update automatically on its next repository refresh.
+
+
+## Title-based public source searching (v1.0.3)
+
+PMCloud can now hand a selected title directly to Umbrella's search routes. From the
+PMCloud home screen, choose **Search Public Movie Titles** or **Search Public TV
+Titles** and enter a title. In the Movies and TV Shows cloud lists, use the Kodi
+context menu on an item and choose **Search public sources for this movie/show**.
+Episode context menus search for the parent TV show.
+
+The handoff uses Umbrella's `movieSearchterm` and `tvSearchterm` plugin actions.
+PMCloud URL-encodes the title and uses Kodi's `Container.Update` to open Umbrella's
+search results. If enabled, a known release year is appended to the title.
+
+Settings are under **PMCloud > Settings > Public Sources**:
+- Enable/disable public searching.
+- Set the installed external scraper module ID and its repository URL.
+- Include or omit a known year in the search term.
+- Override the Umbrella movie and TV search action names if a future Umbrella
+  version changes its routing.
+
+This remains a handoff: Umbrella and its configured external provider perform source
+discovery and playback. PMCloud does not bundle CocoScrapers or scrape provider
+sites itself.

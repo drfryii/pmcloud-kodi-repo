@@ -56,6 +56,54 @@
             </group>
         </category>
 
+
+        <category id="public_sources" label="30070" help="">
+            <group id="5" label="30071">
+                <setting id="public_scraping_enabled" type="boolean" label="30072" help="30073">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="public_scraper_module_id" type="string" label="30074" help="30075">
+                    <level>1</level>
+                    <default>script.module.cocoscrapers</default>
+                    <constraints>
+                        <allowempty>false</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30074</heading>
+                    </control>
+                </setting>
+                <setting id="public_scraper_repository_url" type="string" label="30076" help="30077">
+                    <level>1</level>
+                    <default>https://cocojoe2411.github.io/</default>
+                    <constraints>
+                        <allowempty>false</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>30076</heading>
+                    </control>
+                </setting>
+                <setting id="public_search_include_year" type="boolean" label="30078" help="30079">
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="public_movie_search_action" type="string" label="30080" help="30081">
+                    <level>2</level>
+                    <default>movieSearchterm</default>
+                    <constraints><allowempty>false</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30080</heading></control>
+                </setting>
+                <setting id="public_tv_search_action" type="string" label="30082" help="30083">
+                    <level>2</level>
+                    <default>tvSearchterm</default>
+                    <constraints><allowempty>false</allowempty></constraints>
+                    <control type="edit" format="string"><heading>30082</heading></control>
+                </setting>
+            </group>
+        </category>
+
         <category id="performance" label="30030" help="">
             <group id="3" label="30040">
                 <setting id="cache_ttl_minutes" type="integer" label="30031" help="30032">

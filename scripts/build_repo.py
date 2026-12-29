@@ -66,21 +66,6 @@ def _zip_addon(addon_dir: Path, addon_id: str, version: str, out_zip: Path) -> N
             zf.write(file_path, arcname.as_posix())
 
 
-def _write_index(target_dir: Path, zip_name: str) -> None:
-    """Write a listing page so Kodi's file manager can find the zip (GitHub Pages has none)."""
-    (target_dir / "index.html").write_text(
-        "<!DOCTYPE html>\n"
-        "<html>\n"
-        f"<head><title>Index of {target_dir.name}</title></head>\n"
-        "<body>\n"
-        f"<h1>Index of {target_dir.name}</h1>\n"
-        f'<a href="{zip_name}">{zip_name}</a>\n'
-        "</body>\n"
-        "</html>\n",
-        encoding="utf-8",
-    )
-
-
 def build() -> None:
     if ZIPS_DIR.exists():
         shutil.rmtree(ZIPS_DIR)
@@ -101,7 +86,6 @@ def build() -> None:
         zip_path = target_dir / f"{addon_id}-{version}.zip"
         _zip_addon(addon_dir, addon_id, version, zip_path)
         _copy_assets(addon_dir, target_dir)
-        _write_index(target_dir, zip_path.name)
         addons_xml_bodies.append(body)
         print(f"Built {zip_path.relative_to(REPO_ROOT)} ({zip_path.stat().st_size} bytes)")
 

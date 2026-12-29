@@ -2,7 +2,7 @@
 <addons>
 <addon id="plugin.video.pmcloud"
        name="PMCloud"
-       version="1.0.0"
+       version="1.0.3"
        provider-name="PMCloud">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
@@ -25,7 +25,12 @@
 - Official Premiumize REST API integration (account, folder listing, item details, search)
 - Local SQLite caching with configurable TTL for fast Firestick 4K navigation
 - Optional TMDB metadata and artwork lookup
-- Kodi 21 InfoTagVideo compatibility for dark skins and widgets</news>
+- Kodi 21 InfoTagVideo compatibility for dark skins and widgets
+- Optional launcher for the separately installed Umbrella add-on
+- Public source search setup and launch workflow using external scraper modules such as CocoScrapers
+- Title-specific movie and TV searches handed off to Umbrella
+- Context-menu search actions on detected cloud movies and TV shows
+- Configurable Umbrella search actions and optional year inclusion</news>
     </extension>
 </addon>
 
